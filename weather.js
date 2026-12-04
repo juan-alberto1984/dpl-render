@@ -168,8 +168,9 @@ module.exports = async (req, res) => {
     console.error(error);
 
 
-    res.status(500).send(
-      "No se pudo obtener la información meteorológica o registrar la visita."
-    );
+   // res.status(500).send(
+    //  "No se pudo obtener la información meteorológica o registrar la visita."
+    //);
+    res.status(500).send(`Error: ${error.message}`);
   }
 };
