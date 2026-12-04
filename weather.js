@@ -1,27 +1,20 @@
 const pool = require("./db");
 
-
 module.exports = async (req, res) => {
   try {
-
-
     //1 Consultar la API meteorológica de nuestro VPS
     const url = "https://meteo.ciclofp.es/dpl/";
 
-
     const respuesta = await fetch(url);
-
 
     if (!respuesta.ok) {
       throw new Error(
-        `Error al consultar la API meteorológica: HTTP ${respuesta.status}`
+        `Error al consultar la API meteorológica: HTTP ${respuesta.status}`,
       );
     }
 
-
     const datos = await respuesta.json();
     const tiempo = datos.current;
-
 
     //2 Crear la tabla de visitas si no existe
     await pool.query(`
@@ -32,28 +25,18 @@ module.exports = async (req, res) => {
       )
     `);
 
-
     //3 Registrar la visita actual
-    await pool.query(
-      "INSERT INTO visitas (ruta) VALUES ($1)",
-      ["/weather"]
-    );
-
+    await pool.query("INSERT INTO visitas (ruta) VALUES ($1)", ["/weather"]);
 
     //4 Obtener el número total de visitas
-    const resultado = await pool.query(
-      "SELECT COUNT(*) AS total FROM visitas"
-    );
-
+    const resultado = await pool.query("SELECT COUNT(*) AS total FROM visitas");
 
     const visitas = resultado.rows[0].total;
 
-
     //5 Obtener la fecha y hora de la consulta
     const consulta = new Date().toLocaleString("es-ES", {
-      timeZone: "Atlantic/Canary"
+      timeZone: "Atlantic/Canary",
     });
-
 
     //6 Mostrar la página meteorológica
     res.send(`
@@ -162,15 +145,13 @@ module.exports = async (req, res) => {
       </body>
       </html>
     `);
-
-
   } catch (error) {
     console.error(error);
 
-
-   // res.status(500).send(
-    //  "No se pudo obtener la información meteorológica o registrar la visita."
-    //);
-    res.status(500).send(`Error: ${error.message}`);
+    res
+      .status(500)
+      .send(
+        "No se pudo obtener la información meteorológica o registrar la visita.",
+      );
   }
 };
